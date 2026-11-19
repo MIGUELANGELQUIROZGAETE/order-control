@@ -1,0 +1,27 @@
+apiVersion: lab/v1
+kind: System
+metadata:
+  name: order-control
+  owner: team-orders
+  description: Gestión de órdenes
+spec:
+  lifecycle: healthy
+  components:
+    - name: order-api
+      type: springboot
+      path: order-api
+      port: 8080
+      database: true
+      provides: [order-api]
+      consumes: [catalog-api]
+      publishes: [order.created]
+      schedule: null
+    - name: order-control-ui
+      type: angular
+      path: order-control-ui
+      port: 8080
+      database: false
+      provides: []
+      consumes: [order-api]
+      publishes: []
+      schedule: null
