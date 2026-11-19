@@ -1,0 +1,90 @@
+<main class="page">
+  <header class="page-header">
+    <h1>Order Control</h1>
+    <p>Crea órdenes y consulta las existentes.</p>
+  </header>
+
+  <section class="card" aria-labelledby="new-order-title">
+    <h2 id="new-order-title">Nueva orden</h2>
+
+    <form [formRoot]="orderForm" class="order-form">
+      <div class="field">
+        <label for="productId">Producto (id)</label>
+        <input id="productId" type="number" [formField]="orderForm.productId" />
+        @if (orderForm.productId().touched()) {
+          @for (error of orderForm.productId().errors(); track error.kind) {
+            <small class="field-error">{{ error.message }}</small>
+          }
+        }
+      </div>
+
+      <div class="field">
+        <label for="quantity">Cantidad</label>
+        <input id="quantity" type="number" [formField]="orderForm.quantity" />
+        @if (orderForm.quantity().touched()) {
+          @for (error of orderForm.quantity().errors(); track error.kind) {
+            <small class="field-error">{{ error.message }}</small>
+          }
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="creating()">
+        {{ creating() ? 'Creando…' : 'Crear orden' }}
+      </button>
+    </form>
+
+    @if (createError()) {
+      <div class="alert alert-error" role="alert">{{ createError() }}</div>
+    }
+    @if (created(); as order) {
+      <div class="alert alert-ok" role="status">
+        Orden #{{ order.id }} creada: {{ order.quantity }} × {{ order.productName }}, total
+        {{ order.total | number: '1.2-2' }}.
+      </div>
+    }
+  </section>
+
+  <section class="card" aria-labelledby="orders-title">
+    <div class="card-head">
+      <h2 id="orders-title">Órdenes</h2>
+      <button type="button" class="btn" (click)="load()" [disabled]="loading()">Actualizar</button>
+    </div>
+
+    @if (listError()) {
+      <div class="alert alert-error" role="alert">{{ listError() }}</div>
+    }
+
+    @if (loading()) {
+      <p class="muted">Cargando órdenes…</p>
+    } @else if (orders().length === 0) {
+      <p class="muted">Todavía no hay órdenes.</p>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Producto</th>
+            <th class="num">Cantidad</th>
+            <th class="num">Precio</th>
+            <th class="num">Total</th>
+            <th>Estado</th>
+            <th>Creada</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of orders(); track order.id) {
+            <tr>
+              <td>{{ order.id }}</td>
+              <td>{{ order.productName }} <span class="muted">(id {{ order.productId }})</span></td>
+              <td class="num">{{ order.quantity }}</td>
+              <td class="num">{{ order.unitPrice | number: '1.2-2' }}</td>
+              <td class="num">{{ order.total | number: '1.2-2' }}</td>
+              <td>{{ order.status }}</td>
+              <td>{{ order.createdAt | date: 'short' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+</main>
